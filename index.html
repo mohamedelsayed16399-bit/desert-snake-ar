@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ثعبان الصحرا</title>
+<link rel="manifest" href="manifest.json">
+<meta name="description" content="ثعبان الصحرا — لعبة ثعبان عربية في المتصفح.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#2a1a0a;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#fff;touch-action:none}
@@ -66,4 +68,18 @@ document.getElementById('snd').onclick=function(){sv.snd=sv.snd?0:1;persist();th
 document.getElementById('bst').textContent=sv.best?'🏆 أعلى رقم: '+sv.best:'';
 sn=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];dir={x:1,y:0};ndir=dir;rocks=[];scorp=[];requestAnimationFrame(loop);
 window.__t={newGame,tick,step,setDir,draw,st:()=>({sn,food,gold,rocks,scorp,score,over,ghost,dir})};
-</script></body></html>
+</script>
+<!-- muse-fix: localStorage export/import -->
+<div style="margin:12px;text-align:center">
+ <button onclick="museExportLS()">تصدير البيانات</button>
+ <label style="cursor:pointer">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
+</div>
+<script>
+function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
+function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){alert('ملف غير صالح');}};r.readAsText(f);}
+</script>
+
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
+</script>
+</body></html>

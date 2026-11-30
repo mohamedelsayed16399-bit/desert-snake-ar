@@ -1,0 +1,12 @@
+{
+  "name": "ثعبان الصحرا",
+  "short_name": "ثعبان الصحرا",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": []
+}
