@@ -18,7 +18,7 @@ button{font:inherit;font-weight:700;font-size:20px;border:0;border-radius:14px;p
 </style></head><body>
 <div id="hud"><span id="sc">0</span><span id="st"></span><button id="snd" style="font-size:16px;padding:4px 10px;background:#ffffff22">🔊</button></div>
 <canvas id="c"></canvas>
-<div class="ov" id="menu"><h1>ثعبان الصحرا 🐍</h1><p>اسحب بصباعك عشان تغيّر الاتجاه. كُل البلح 🌴 وكبّر. البلح الدهبي ✨ بيخليك شبح ثواني تعدّي من جسمك. ابعد عن العقارب 🦂 والحجارة.</p><p>الحيطان بتوصّلك للناحية التانية!</p><p id="bst"></p><button id="go">ابدأ</button></div>
+<div class="ov" id="menu"><h1>ثعبان الصحرا 🐍</h1><p>اسحب بصباعك عشان تغيّر الاتجاه. كُل البلح 🌴 وكبّر. البلح الدهبي ✨ بيخليك شبح ثواني تعدّي من جسمك. الواحة 💧 بتقصّر الثعبان وبتديك +20. ابعد عن العقارب 🦂 والحجارة.</p><p>الحيطان بتوصّلك للناحية التانية!</p><p id="bst"></p><button id="go">ابدأ</button></div>
 <div class="ov hide" id="over"><h1>اتلدغت!</h1><p id="res"></p><button id="again">تاني</button></div>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d');let W,H,N=18,CS,OX=0;
@@ -26,10 +26,10 @@ function rs(){const w=innerWidth,h=innerHeight-50;CS=Math.floor(Math.min(w,h)/N)
 const SV='desert_snake_v1';let sv={best:0,snd:1};try{Object.assign(sv,JSON.parse(localStorage.getItem(SV)||'{}'))}catch(e){}
 function persist(){try{localStorage.setItem(SV,JSON.stringify(sv))}catch(e){}}
 let AC=null;function beep(f,d,t,v){if(!sv.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),a=AC.createGain();o.type=t||'sine';o.frequency.value=f;a.gain.value=v||.06;a.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(a);a.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-let combo=0,lastEat=-99,tk=0,sn,dir,ndir,food,gold,rocks,scorp,score,over=false,running=false,acc=0,tickT=.16,ghost=0,eaten=0,texts=[],t=0;
+let combo=0,lastEat=-99,tk=0,sn,dir,ndir,food,gold,oasis,rocks,scorp,score,over=false,running=false,acc=0,tickT=.16,ghost=0,eaten=0,texts=[],t=0;
 const R=n=>Math.floor(Math.random()*n);
-function free(){for(let k=0;k<500;k++){const p={x:R(N),y:R(N)};if(!sn.some(s=>s.x===p.x&&s.y===p.y)&&!(rocks||[]).some(s=>s.x===p.x&&s.y===p.y)&&!(scorp||[]).some(s=>s.x===p.x&&s.y===p.y)&&!(food&&food.x===p.x&&food.y===p.y)&&!(gold&&gold.x===p.x&&gold.y===p.y))return p}return{x:0,y:0}}
-function newGame(){combo=0;lastEat=-99;tk=0;sn=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];dir={x:1,y:0};ndir=dir;rocks=[];scorp=[];food=null;gold=null;score=0;eaten=0;ghost=0;tickT=.16;texts=[];over=false;running=true;acc=0;food=free();
+function free(){for(let k=0;k<500;k++){const p={x:R(N),y:R(N)};if(!sn.some(s=>s.x===p.x&&s.y===p.y)&&!(rocks||[]).some(s=>s.x===p.x&&s.y===p.y)&&!(scorp||[]).some(s=>s.x===p.x&&s.y===p.y)&&!(food&&food.x===p.x&&food.y===p.y)&&!(gold&&gold.x===p.x&&gold.y===p.y)&&!(oasis&&oasis.x===p.x&&oasis.y===p.y))return p}return{x:0,y:0}}
+function newGame(){combo=0;lastEat=-99;tk=0;sn=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];dir={x:1,y:0};ndir=dir;rocks=[];scorp=[];food=null;gold=null;oasis=null;score=0;eaten=0;ghost=0;tickT=.16;texts=[];over=false;running=true;acc=0;food=free();
  document.getElementById('menu').classList.add('hide');document.getElementById('over').classList.add('hide');upd()}
 function upd(){document.getElementById('sc').textContent='🌴 '+score;document.getElementById('st').textContent=ghost>0?'👻 شبح '+Math.ceil(ghost):'أعلى: '+sv.best}
 function setDir(x,y){if(x===-dir.x&&y===-dir.y)return;ndir={x,y}}
@@ -39,10 +39,12 @@ function tick(){tk++;dir=ndir;const h=sn[0];let nx=(h.x+dir.x+N)%N,ny=(h.y+dir.y
  sn.unshift({x:nx,y:ny});
  if(food&&nx===food.x&&ny===food.y){eaten++;combo=(tk-lastEat<=14)?Math.min(combo+1,6):1;lastEat=tk;const bn=combo>1?(combo-1)*3:0;score+=10+Math.floor(eaten/5)+bn;food=free();beep(520+Math.min(eaten,20)*20,.1,'triangle',.07);tickT=Math.max(.075,.16-eaten*.003);
   if(eaten%4===0&&!gold)gold=free();
+  if(eaten%6===0&&!oasis)oasis=free();
   if(eaten%3===0&&rocks.length<14)rocks.push(free());
   if(eaten>=8&&eaten%5===0&&scorp.length<6)scorp.push({...free(),dx:Math.random()<.5?1:0,sg:1});
   texts.push({x:nx,y:ny,t:'+'+(10+Math.floor(eaten/5)+bn)+(combo>1?' 🔥x'+combo:''),l:.8})}
  else if(gold&&nx===gold.x&&ny===gold.y){gold=null;ghost=6;score+=25;beep(900,.25,'sine',.08);texts.push({x:nx,y:ny,t:'👻 +25',l:1})}
+ else if(oasis&&nx===oasis.x&&ny===oasis.y){oasis=null;score+=20;sn.splice(Math.max(3,sn.length-2));beep(700,.25,'triangle',.08);texts.push({x:nx,y:ny,t:'💧 واحة +20',l:1})}
  else sn.pop();
  for(const s of scorp){const px=s.x,py=s.y;const mx=(s.x+(s.dx?s.sg:0)+N)%N,my=(s.y+(s.dx?0:s.sg)+N)%N;if(rocks.some(r=>r.x===mx&&r.y===my)){s.sg*=-1}else{s.x=mx;s.y=my}if(s.x===nx&&s.y===ny&&!over){die();return}}
  upd()}
@@ -54,6 +56,7 @@ function draw(){if(!sn)return;g.fillStyle='#d9a441';g.fillRect(0,0,W,H);
  for(const r of rocks){g.fillText('🪨',r.x*CS+CS/2,r.y*CS+CS/2+1)}
  for(const s of scorp){g.fillText('🦂',s.x*CS+CS/2,s.y*CS+CS/2+1)}
  if(food)g.fillText('🌴',food.x*CS+CS/2,food.y*CS+CS/2+1);
+ if(oasis)g.fillText('💧',oasis.x*CS+CS/2,oasis.y*CS+CS/2+1);
  if(gold){g.globalAlpha=.7+.3*Math.sin(t*8);g.fillText('✨',gold.x*CS+CS/2,gold.y*CS+CS/2+1);g.globalAlpha=1}
  sn.forEach((s,i)=>{const c=i===0?'#2f9e44':`hsl(${120-i*1.5},55%,${40+(i%2)*6}%)`;g.globalAlpha=ghost>0?.55:1;g.fillStyle=c;const m=i===0?1:2;g.beginPath();g.roundRect?g.roundRect(s.x*CS+m,s.y*CS+m,CS-2*m,CS-2*m,CS*.3):g.rect(s.x*CS+m,s.y*CS+m,CS-2*m,CS-2*m);g.fill();
   if(i===0){g.fillStyle='#fff';const ex=dir.y?CS*.28:CS*.55,ey=dir.y?CS*.55:CS*.28;g.beginPath();g.arc(s.x*CS+(dir.y?CS*.3:CS*.5+dir.x*CS*.2),s.y*CS+(dir.y?CS*.5+dir.y*CS*.2:CS*.3),CS*.1,0,6.3);g.arc(s.x*CS+(dir.y?CS*.7:CS*.5+dir.x*CS*.2),s.y*CS+(dir.y?CS*.5+dir.y*CS*.2:CS*.7),CS*.1,0,6.3);g.fill()}});g.globalAlpha=1;
