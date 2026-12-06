@@ -15,6 +15,8 @@ canvas{position:fixed;left:0;top:50px;touch-action:none}
 h1{font-size:38px;margin:0;color:#ffd166}
 p{margin:0;opacity:.88;line-height:1.7;max-width:320px}
 button{font:inherit;font-weight:700;font-size:20px;border:0;border-radius:14px;padding:12px 30px;color:#fff;background:linear-gradient(135deg,#e8871e,#b5451b)}
+</style><style>/* simfix-2026-12-06 tap targets: min touch size 44x44px (simulation #5) */
+button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]{min-height:44px;min-width:44px}
 </style></head><body>
 <div id="hud"><span id="sc">0</span><span id="st"></span><button id="snd" style="font-size:16px;padding:4px 10px;background:#ffffff22">🔊</button></div>
 <canvas id="c"></canvas>
